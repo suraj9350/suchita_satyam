@@ -1,6 +1,4 @@
-// Paste your two Supabase values between the quotes.
-// Use the PUBLISHABLE key (starts with sb_publishable_). Never put a secret key here.
 window.SUPABASE = {
-  url: "",
-  key: ""
+  url: "https://xunlotxmfiwlylplndnz.supabase.co",
+  key: "sb_publishable_rSXgKbEZlcDJ3D7UQzrqMA_6tv3ZTuB"
 };
