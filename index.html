@@ -378,7 +378,7 @@ img{display:block;max-width:none;-webkit-user-drag:none;user-select:none}
 .count div{display:flex;align-items:center;gap:10px}
 .count button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fffbf2;font-size:20px;line-height:1;color:var(--wine)}
 .count output{min-width:26px;text-align:center;font-weight:500;font-size:18px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tile{padding:9px 0 8px;border-radius:14px;border:1px solid var(--line);background:#fffbf2;line-height:1.2}
 .tile small{display:block;font-size:12px;color:var(--mute)}
 .tile b{display:block;font-weight:500;font-size:24px}
@@ -398,7 +398,7 @@ img{display:block;max-width:none;-webkit-user-drag:none;user-select:none}
 </style>
 <section class="rsvp panel garden gm" id="rsvp"><div class="fit">
   <div class="arch ivory"><div class="arch-in">
-    <div class="head"><h2>Kindly RSVP</h2><p>It takes a minute and helps us plan rooms and meals.</p><svg class="fl" aria-hidden="true"><use href="#fl"/></svg></div>
+    <div class="head"><h2>Kindly RSVP</h2><p>It takes a minute and helps us plan.</p><svg class="fl" aria-hidden="true"><use href="#fl"/></svg></div>
     <div id="sheet"></div></div></div>
 </div></section>
 
@@ -500,7 +500,7 @@ const CONFIG = {
   couple: "Suchita and Satyam",
   year: 2027, month: 2,
   rsvpEndpoint: (window.SUPABASE?.url||"").trim().replace(/\/+$/,""),     // set in config.js
-  arrive: [2,3,4],
+  arrive: [3,4],
   venue: {
     name: "Reshumrao Hotels",
     address: "Bhopal, M.P.",
@@ -925,7 +925,7 @@ const GLASS={refraction:80, depth:20, dispersion:50, frost:4};
 })();
 
 /* ---------- RSVP ---------- */
-const fresh = () => ({step:0, going:null, name:"", phone:"", events:CONFIG.events.map(e=>e.id), adults:1, children:0, arrive:null, stay:null, rooms:1, note:"", done:false});
+const fresh = () => ({step:0, going:null, name:"", phone:"", events:CONFIG.events.map(e=>e.id), adults:1, children:0, arrive:null, note:"", done:false});
 let R = fresh();
 const sheet=$("#sheet");
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -933,8 +933,6 @@ const flow = () => R.going===false ? ["going","who","note"] : ["going","who","pa
 const icon = d => d[0]==="#" ? `<span class="ic art"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="${d}"/></svg></span>` : `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span>`;
 const I = {
   check:"M5 12.500l4.500 4.500L19 7.500",
-  bed:"M3 19V6m0 9h18v4m0-4v-2a3 3 0 0 0-3-3h-7v5M7 12.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  home:"M4 11l8-7 8 7v9h-5v-6H9v6H4z"
 };
 const opt = (attrs,ic,title,sub,pressed) => `<button type="button" class="opt" ${attrs}${pressed===undefined?"":` aria-pressed="${pressed}"`}>${icon(ic)}<span><b>${title}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 const counter = (key,label,min) => `<div class="count"><span>${label}</span><div><button type="button" data-step="${key}" data-d="-1" data-min="${min}" aria-label="Fewer: ${label}">&minus;</button><output>${R[key]}</output><button type="button" data-step="${key}" data-d="1" data-min="${min}" aria-label="More: ${label}">+</button></div></div>`;
@@ -947,9 +945,8 @@ const screens = {
     <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(R.phone)}"></div>`,
   party: () => title("Who's coming?","Count yourself in.") + `<div class="field">${counter("adults","Adults",1)}${counter("children","Children",0)}</div>
     <div class="field"><span class="lbl">Which days?</span><div class="opts" style="margin:0">${CONFIG.events.map(e=>opt(`data-k="events" data-v="${e.id}"`,I.check,e.name,`${weekday(e.day)}, ${nth(e.day)} ${monthName}`,R.events.includes(e.id))).join("")}</div></div>`,
-  stay: () => title("Your stay","When you arrive, and where you sleep.") + `
-    <div class="field"><span class="lbl">I arrive on</span><div class="tiles">${CONFIG.arrive.map(d=>`<button type="button" class="tile" data-k="arrive" data-v="${d}" aria-pressed="${R.arrive===d}" aria-label="${weekday(d)} ${d} ${monthName}"><small>${weekday(d,"short")}</small><b>${d}</b><small>${monthName.slice(0,3)}</small></button>`).join("")}</div></div>
-    <div class="field"><span class="lbl">Need a room?</span><div class="duo">${opt('data-k="stay" data-v="yes"',I.bed,"Yes, please","",R.stay==="yes")}${opt('data-k="stay" data-v="no"',I.home,"I'm sorted","",R.stay==="no")}</div>${R.stay==="yes"?counter("rooms","Rooms",1):""}</div>`,
+  stay: () => title("Your arrival","So we know when to expect you.") + `
+    <div class="field"><span class="lbl">I arrive on</span><div class="tiles">${CONFIG.arrive.map(d=>`<button type="button" class="tile" data-k="arrive" data-v="${d}" aria-pressed="${R.arrive===d}" aria-label="${weekday(d)} ${d} ${monthName}"><small>${weekday(d,"short")}</small><b>${d}</b><small>${monthName.slice(0,3)}</small></button>`).join("")}</div></div>`,
   note: () => title(R.going?"Last little thing":"Your blessings mean a lot", "Leave us a few words if you like.") + `
     <div class="field"><label for="note">${R.going?"A message for us":"Your blessing for us"}</label><textarea id="note" rows="3">${esc(R.note)}</textarea></div>`
 };
@@ -958,7 +955,7 @@ function summary(){
   const rows=[["Name",R.name],["Phone",R.phone],["Attending",R.going?"Yes":"Blessings from afar"]];
   if(R.going) rows.push(["Guests",`${R.adults} adult${R.adults>1?"s":""}${R.children?`, ${R.children} child${R.children>1?"ren":""}`:""}`],
     ["Days",CONFIG.events.filter(e=>R.events.includes(e.id)).map(e=>e.name).join(", ")],
-    ["Arriving",short(R.arrive)],["Stay",R.stay==="yes"?`${R.rooms} room${R.rooms>1?"s":""}`:"Not needed"]);
+    ["Arriving",short(R.arrive)]);
   if(R.note) rows.push(["Message",R.note]);
   return `<dl class="summary">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 }
@@ -980,7 +977,7 @@ function problem(){
   const id=flow()[R.step];
   if(id==="who"){ if(!R.name.trim()) return "Enter your name."; if(R.phone.replace(/\D/g,"").length<10) return "Enter a phone number with at least 10 digits."; }
   if(id==="party" && !R.events.length) return "Choose at least one day.";
-  if(id==="stay"){ if(!R.arrive) return "Choose your arrival date."; if(!R.stay) return "Tell us if you need a room."; }
+  if(id==="stay"){ if(!R.arrive) return "Choose your arrival date."; }
   return "";
 }
 
