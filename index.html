@@ -8,6 +8,16 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Suchita &amp; Satyam are getting married">
 <meta property="og:description" content="3rd &amp; 4th February 2027, Reshumrao Hotels, Bhopal, M.P. Please RSVP.">
+<meta name="description" content="3rd &amp; 4th February 2027, Reshumrao Hotels, Bhopal, M.P. Please RSVP.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://suchitasatyam.vercel.app/">
+<meta property="og:image" content="https://suchitasatyam.vercel.app/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Painted invitation: Suchita and Satyam exchanging garlands in front of a palace at night">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://suchitasatyam.vercel.app/preview.jpg">
 <link rel="preload" as="image" href="art/doors.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Fraunces:ital,opsz,wght,SOFT@1,144,300,100&display=swap" rel="stylesheet">
@@ -558,7 +568,9 @@ $$(".arch").forEach(a=>{
     const L=(d,at)=>`<path transform="translate(${d} ${d})" d="${archPath(w-2*d,h-2*d)}" ${at}/>`;
     svg.innerHTML=L(0,'fill="#fbeed3"')+L(6,'style="fill:var(--band)"')+L(6,'fill="url(#vine)" opacity=".85"')+L(24,'fill="#fbeed3"')+L(27,'fill="none" stroke="#b8924e"')+L(31,'style="fill:var(--fill)"')+L(31,'fill="url(#paper)" style="mix-blend-mode:multiply"');
     const win=a.querySelector(".win"); if(win) win.style.height=Math.max(90,a.querySelector("h2").offsetTop-27)+"px"; if(win) win.style.clipPath=`path("${archPath(w-62,h-62)}")`; };
-  new ResizeObserver(draw).observe(a); draw();
+  // redraw on the next frame, and only when the size really changed
+  let seen="", due=0;
+  new ResizeObserver(()=>{ if(due) return; due=requestAnimationFrame(()=>{ due=0; const z=a.offsetWidth+"x"+a.offsetHeight; if(z!==seen){ seen=z; draw(); } }); }).observe(a); draw();
 });
 const doorway=new IntersectionObserver(l=>l.forEach(e=>{ if(e.isIntersecting) e.target.classList.add("in"); }),{threshold:.2}); $$(".garden").forEach(g=>doorway.observe(g));
 
@@ -920,7 +932,7 @@ const GLASS={refraction:80, depth:20, dispersion:50, frost:4};
       <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/></filter></svg>`;
     b.style.backdropFilter=`url(#glass-${id}) brightness(1.080)`;
   };
-  new ResizeObserver(make).observe(b);
+  new ResizeObserver(()=>requestAnimationFrame(make)).observe(b);
   });
 })();
 
